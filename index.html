@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Lamont Fungus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Title Screen Overlay -->
+    <div id="start-screen" class="overlay active">
+      <div class="overlay-content">
+        <h1 class="glitch-title" data-text="GOOGLE LAMONT FUNGUS">GOOGLE LAMONT FUNGUS</h1>
+        <p class="subtitle">A bioluminescent maze brawl for the ultimate Fungus Icon</p>
+        <div class="instructions">
+          <h3>HOW TO PLAY:</h3>
+          <ul>
+            <li>Use <strong>Up/Down (W/S)</strong> to move forward/backward.</li>
+            <li>Use <strong>Left/Right (A/D)</strong> to rotate your viewing direction.</li>
+            <li>You can only see other stick figures if they are within <strong>5 meters (cells)</strong> of you!</li>
+            <li>Collect glowing <strong>Fungus Sprouts</strong> around the maze to earn coins.</li>
+            <li>Use your coins in the <strong>Shop</strong> to buy weapons (Splat Ball, Spore Bomb).</li>
+            <li>Find the golden <strong>Fungus Icon</strong>. Hold it to gain bonus coins!</li>
+            <li>Shoot other players to make them drop the Icon, or defend yourself.</li>
+            <li>Press <strong>H</strong> to Jump/Climb on top of the walls to walk over the maze!</li>
+            <li>Find the hidden, invisible <strong>Exit</strong> to advance & gain <strong>100 coins</strong>!</li>
+          </ul>
+        </div>
+        <button id="start-btn" class="btn primary-btn">ENTER THE MAZE</button>
+      </div>
+    </div>
+
+    <!-- Game Over / Victory Overlay -->
+    <div id="game-over-screen" class="overlay">
+      <div class="overlay-content">
+        <h2 id="game-over-title">WASTED IN THE FUNGUS</h2>
+        <p id="game-over-stats">You reached Level 1 with 0 coins.</p>
+        <button id="restart-btn" class="btn primary-btn">PLAY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Main Game UI -->
+    <div class="game-layout">
+      <!-- Sidebar containing Info & Shop -->
+      <aside class="sidebar glass-panel">
+        <div class="brand">
+          <h2>LAMONT FUNGUS</h2>
+        </div>
+
+        <div class="hud-stats">
+          <div class="stat-card">
+            <span class="label">MAZE LEVEL</span>
+            <span id="stat-level" class="value text-cyan">1</span>
+          </div>
+          <div class="stat-card">
+            <span class="label">COINS</span>
+            <span id="stat-coins" class="value text-yellow">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="label">FUNGUS STUFF</span>
+            <span id="stat-fungus" class="value text-green">0</span>
+          </div>
+          <div class="stat-card full-width">
+            <span class="label">ICON HOLDER</span>
+            <span id="stat-icon-holder" class="value text-gold">None</span>
+          </div>
+        </div>
+
+        <!-- Shop Section -->
+        <div class="shop-section">
+          <h3>WEAPON SHOP</h3>
+          <div class="shop-grid">
+            <button id="shop-splat" class="shop-item btn-shop" data-cost="10">
+              <div class="shop-item-info">
+                <span class="item-name">Splat Ball</span>
+                <span class="item-desc">Shoot straight projectile</span>
+              </div>
+              <span class="item-cost">10c</span>
+            </button>
+            <button id="shop-bomb" class="shop-item btn-shop" data-cost="25">
+              <div class="shop-item-info">
+                <span class="item-name">Spore Bomb</span>
+                <span class="item-desc">AOE blast around you</span>
+              </div>
+              <span class="item-cost">25c</span>
+            </button>
+            <button id="shop-speed" class="shop-item btn-shop" data-cost="15">
+              <div class="shop-item-info">
+                <span class="item-name">Speed Spores</span>
+                <span class="item-desc">Temporary speed boost</span>
+              </div>
+              <span class="item-cost">15c</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Weapon Loadout / Controls -->
+        <div class="controls-info">
+          <h3>INVENTORY & CONTROLS</h3>
+          <div class="inventory-status">
+            <p>Splat Ammo: <span id="ammo-splat" class="text-cyan">0</span></p>
+            <p>Spore Bombs: <span id="ammo-bomb" class="text-cyan">0</span></p>
+            <p>Altitude: <span id="wall-status" class="text-green">Ground</span></p>
+          </div>
+          <div class="hotkeys">
+            <p><kbd>SPACE</kbd> / Click Canvas to Shoot Splat</p>
+            <p><kbd>E</kbd> to Detonate Spore Bomb</p>
+            <p><kbd>H</kbd> to Jump/Climb on Wall</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Canvas Container -->
+      <main class="canvas-container glass-panel">
+        <canvas id="game-canvas"></canvas>
+        <div class="canvas-glow"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
