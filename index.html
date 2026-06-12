@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Google Lamont Fungus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -118,6 +118,20 @@
       <main class="canvas-container glass-panel">
         <canvas id="game-canvas"></canvas>
         <div class="canvas-glow"></div>
+        
+        <!-- Mobile Controls Overlay (Visible only on mobile devices) -->
+        <div id="mobile-controls" class="mobile-controls-overlay">
+          <div class="joystick-zone">
+            <div id="joystick-base">
+              <div id="joystick-handle"></div>
+            </div>
+          </div>
+          <div class="action-buttons-zone">
+            <button id="btn-touch-jump" class="touch-btn btn-jump">CLIMB (H)</button>
+            <button id="btn-touch-bomb" class="touch-btn btn-bomb">BOMB (E)</button>
+            <button id="btn-touch-shoot" class="touch-btn btn-shoot">SHOOT (SPACE)</button>
+          </div>
+        </div>
       </main>
     </div>
   </div>

@@ -147,6 +147,10 @@ let cellSize = 64; // Scale cell size up for clean 3D coordinate mapping
 let ammoSplat = 5;
 let ammoBomb = 1;
 
+// Mobile touch input states
+let touchMoveForward = 0;
+let touchRotate = 0;
+
 // Raycasting parameters
 const FOV = Math.PI / 3; // 60 degrees Field of View
 const NUM_RAYS = 400; // Number of columns rendered
@@ -251,9 +255,10 @@ class StickFigure {
       // Rotate camera
       if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
         this.angle -= this.rotSpeed;
-      }
-      if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+      } else if (keys['ArrowRight'] || keys['d'] || keys['D']) {
         this.angle += this.rotSpeed;
+      } else if (touchRotate !== 0) {
+        this.angle += touchRotate * this.rotSpeed * 1.5;
       }
 
       this.vx = 0;
@@ -263,10 +268,12 @@ class StickFigure {
       if (keys['ArrowUp'] || keys['w'] || keys['W']) {
         this.vx = Math.cos(this.angle) * speed;
         this.vy = Math.sin(this.angle) * speed;
-      }
-      if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+      } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
         this.vx = -Math.cos(this.angle) * speed;
         this.vy = -Math.sin(this.angle) * speed;
+      } else if (touchMoveForward !== 0) {
+        this.vx = Math.cos(this.angle) * speed * touchMoveForward;
+        this.vy = Math.sin(this.angle) * speed * touchMoveForward;
       }
     } else {
       this.updateBotAI();
@@ -1317,3 +1324,117 @@ function gameLoop() {
 
 document.getElementById('start-btn').addEventListener('click', startGame);
 document.getElementById('restart-btn').addEventListener('click', startGame);
+
+// --- Mobile Touch Controls Implementation ---
+function detectTouchDevice() {
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    document.body.classList.add('touch-device');
+  }
+}
+detectTouchDevice();
+
+const joystickBase = document.getElementById('joystick-base');
+const joystickHandle = document.getElementById('joystick-handle');
+
+if (joystickBase) {
+  let joystickActive = false;
+  let startX = 0;
+  let startY = 0;
+  const maxDistance = 50; // Max pixels joystick knob can travel from center
+
+  joystickBase.addEventListener('touchstart', (e) => {
+    sounds.init();
+    joystickActive = true;
+    const touch = e.touches[0];
+    const rect = joystickBase.getBoundingClientRect();
+    startX = rect.left + rect.width / 2;
+    startY = rect.top + rect.height / 2;
+    
+    handleJoystickMove(touch.clientX, touch.clientY);
+    e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!joystickActive) return;
+    const touch = e.touches[0];
+    handleJoystickMove(touch.clientX, touch.clientY);
+    e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchend', (e) => {
+    if (!joystickActive) return;
+    joystickActive = false;
+    joystickHandle.style.transform = 'translate(-50%, -50%)';
+    touchMoveForward = 0;
+    touchRotate = 0;
+  });
+
+  function handleJoystickMove(clientX, clientY) {
+    const dx = clientX - startX;
+    const dy = clientY - startY;
+    const dist = Math.hypot(dx, dy);
+    
+    let targetX = dx;
+    let targetY = dy;
+    
+    if (dist > maxDistance) {
+      targetX = (dx / dist) * maxDistance;
+      targetY = (dy / dist) * maxDistance;
+    }
+    
+    joystickHandle.style.transform = `translate(calc(-50% + ${targetX}px), calc(-50% + ${targetY}px))`;
+    
+    // Y-axis control: -1 to 1 (negative Y is forward)
+    touchMoveForward = -(targetY / maxDistance);
+    // X-axis control: -1 to 1 (positive X is rotate right)
+    touchRotate = targetX / maxDistance;
+  }
+}
+
+// Mobile Action Buttons
+const touchJump = document.getElementById('btn-touch-jump');
+const touchBomb = document.getElementById('btn-touch-bomb');
+const touchShoot = document.getElementById('btn-touch-shoot');
+
+if (touchJump) {
+  touchJump.addEventListener('touchstart', (e) => {
+    if (gameState === 'PLAYING') {
+      toggleWallJump();
+    }
+    e.preventDefault();
+  }, { passive: false });
+}
+
+if (touchBomb) {
+  touchBomb.addEventListener('touchstart', (e) => {
+    if (gameState === 'PLAYING') {
+      triggerBomb(player);
+    }
+    e.preventDefault();
+  }, { passive: false });
+}
+
+if (touchShoot) {
+  touchShoot.addEventListener('touchstart', (e) => {
+    if (gameState === 'PLAYING') {
+      // Shoot straight ahead
+      sounds.init();
+      if (ammoSplat > 0) {
+        ammoSplat--;
+        sounds.playShoot();
+        projectiles.push({
+          x: player.x,
+          y: player.y,
+          vx: Math.cos(player.angle) * 7.0,
+          vy: Math.sin(player.angle) * 7.0,
+          owner: player,
+          radius: 6,
+          color: '#00f3ff'
+        });
+        updateUI();
+      }
+    }
+    e.preventDefault();
+  }, { passive: false });
+}
+
